@@ -1,0 +1,2113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Сила Лоренца — Интерактивный урок | 10 класс</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        /* ===== CSS RESET & BASE ===== */
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --neon-cyan: #00f0ff;
+            --neon-magenta: #ff00e5;
+            --neon-green: #39ff14;
+            --neon-yellow: #ffe600;
+            --neon-orange: #ff6a00;
+            --neon-red: #ff003c;
+            --glass-bg: rgba(10, 14, 30, 0.65);
+            --glass-border: rgba(0, 240, 255, 0.18);
+            --glass-highlight: rgba(255, 255, 255, 0.06);
+            --dark-bg: #06080f;
+            --dark-surface: #0c1024;
+            --text-primary: #e4eaf6;
+            --text-secondary: #8892b0;
+            --radius: 18px;
+            --transition: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-animation {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background:
+                radial-gradient(ellipse 80% 60% at 20% 30%, rgba(0,240,255,0.06) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 80% at 80% 70%, rgba(255,0,229,0.05) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 50% at 50% 50%, rgba(57,255,20,0.03) 0%, transparent 70%);
+        }
+
+        .bg-grid {
+            position: fixed; inset: 0; z-index: 0; pointer-events: none;
+            background-image:
+                linear-gradient(rgba(0,240,255,0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,240,255,0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            animation: gridMove 20s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(60px, 60px); }
+        }
+
+        .floating-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.15;
+            animation: orbFloat 15s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .orb-1 { width: 400px; height: 400px; background: var(--neon-cyan); top: 10%; left: -5%; animation-duration: 18s; }
+        .orb-2 { width: 350px; height: 350px; background: var(--neon-magenta); bottom: 10%; right: -5%; animation-duration: 22s; animation-delay: -5s; }
+        .orb-3 { width: 250px; height: 250px; background: var(--neon-green); top: 50%; left: 50%; animation-duration: 25s; animation-delay: -10s; }
+
+        @keyframes orbFloat {
+            0% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -30px) scale(1.1); }
+            66% { transform: translate(-20px, 20px) scale(0.95); }
+            100% { transform: translate(30px, -40px) scale(1.05); }
+        }
+
+        /* ===== GLASS CARD ===== */
+        .glass {
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: var(--radius);
+            backdrop-filter: blur(24px) saturate(1.4);
+            -webkit-backdrop-filter: blur(24px) saturate(1.4);
+            box-shadow:
+                0 8px 32px rgba(0,0,0,0.4),
+                inset 0 1px 0 var(--glass-highlight),
+                0 0 0 1px rgba(0,240,255,0.05);
+            transition: var(--transition);
+        }
+
+        .glass:hover {
+            border-color: rgba(0,240,255,0.3);
+            box-shadow:
+                0 8px 32px rgba(0,0,0,0.4),
+                inset 0 1px 0 var(--glass-highlight),
+                0 0 20px rgba(0,240,255,0.08);
+        }
+
+        /* ===== HEADER / NAV ===== */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            padding: 12px 24px;
+        }
+
+        .header-inner {
+            max-width: 1400px; margin: 0 auto;
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 28px;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            font-size: 1.3rem;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .logo span {
+            font-size: 0.7rem;
+            display: block;
+            letter-spacing: 4px;
+            background: linear-gradient(90deg, var(--neon-green), var(--neon-cyan));
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+
+        nav { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+
+        .nav-btn {
+            background: rgba(0,240,255,0.06);
+            border: 1px solid rgba(0,240,255,0.12);
+            color: var(--text-secondary);
+            padding: 8px 18px;
+            border-radius: 30px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            letter-spacing: 0.5px;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(0,240,255,0.15);
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            box-shadow: 0 0 20px rgba(0,240,255,0.15);
+        }
+
+        /* ===== PROGRESS BAR ===== */
+        .progress-bar-container {
+            position: fixed; top: 0; left: 0; right: 0; height: 3px; z-index: 1001;
+            background: rgba(0,0,0,0.5);
+        }
+
+        .progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, var(--neon-cyan), var(--neon-magenta), var(--neon-green));
+            transition: width 0.5s ease;
+            box-shadow: 0 0 10px var(--neon-cyan);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        main {
+            position: relative; z-index: 1;
+            max-width: 1200px; margin: 0 auto;
+            padding: 100px 20px 60px;
+        }
+
+        .section {
+            display: none;
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .section.active { display: block; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== HERO SECTION ===== */
+        .hero {
+            text-align: center;
+            padding: 60px 20px 40px;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-block;
+            padding: 6px 20px;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            background: rgba(57,255,20,0.1);
+            border: 1px solid rgba(57,255,20,0.3);
+            color: var(--neon-green);
+            margin-bottom: 24px;
+        }
+
+        .hero h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(2.5rem, 6vw, 4.5rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 12px;
+            background: linear-gradient(135deg, var(--neon-cyan) 0%, #fff 40%, var(--neon-magenta) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: none;
+        }
+
+        .hero h2 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            letter-spacing: 3px;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 40px;
+            line-height: 1.8;
+        }
+
+        .hero-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 36px;
+            border-radius: 50px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            letter-spacing: 1px;
+            border: none;
+            cursor: pointer;
+            background: linear-gradient(135deg, var(--neon-cyan), var(--neon-magenta));
+            color: #000;
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-cta::before {
+            content: '';
+            position: absolute; inset: 2px;
+            border-radius: inherit;
+            background: var(--dark-bg);
+            z-index: 0;
+            transition: var(--transition);
+        }
+
+        .hero-cta span { position: relative; z-index: 1; color: var(--neon-cyan); }
+
+        .hero-cta:hover::before { opacity: 0; }
+        .hero-cta:hover span { color: #000; }
+        .hero-cta:hover { box-shadow: 0 0 40px rgba(0,240,255,0.3); transform: translateY(-2px); }
+
+        /* ===== SECTION TITLES ===== */
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(1.5rem, 3vw, 2.2rem);
+            font-weight: 900;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .section-title .icon {
+            width: 48px; height: 48px;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .section-subtitle {
+            color: var(--text-secondary);
+            font-size: 1.05rem;
+            margin-bottom: 36px;
+            padding-left: 62px;
+        }
+
+        /* ===== THEORY CARDS ===== */
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 36px;
+        }
+
+        .theory-card {
+            padding: 28px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theory-card::before {
+            content: '';
+            position: absolute; top: 0; left: 0;
+            width: 4px; height: 100%;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .theory-card.cyan::before { background: var(--neon-cyan); box-shadow: 0 0 15px var(--neon-cyan); }
+        .theory-card.magenta::before { background: var(--neon-magenta); box-shadow: 0 0 15px var(--neon-magenta); }
+        .theory-card.green::before { background: var(--neon-green); box-shadow: 0 0 15px var(--neon-green); }
+        .theory-card.yellow::before { background: var(--neon-yellow); box-shadow: 0 0 15px var(--neon-yellow); }
+
+        .theory-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            margin-bottom: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .theory-card p {
+            color: var(--text-secondary);
+            font-size: 1.02rem;
+            line-height: 1.75;
+        }
+
+        .theory-card .card-icon {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .cyan .card-icon { background: rgba(0,240,255,0.1); }
+        .magenta .card-icon { background: rgba(255,0,229,0.1); }
+        .green .card-icon { background: rgba(57,255,20,0.1); }
+        .yellow .card-icon { background: rgba(255,230,0,0.1); }
+
+        /* ===== FORMULA BOX ===== */
+        .formula-box {
+            text-align: center;
+            padding: 40px 30px;
+            margin: 36px 0;
+            position: relative;
+            overflow: hidden;
+            border-color: rgba(255,0,229,0.25);
+        }
+
+        .formula-box::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at center, rgba(255,0,229,0.06), transparent 70%);
+            pointer-events: none;
+        }
+
+        .formula-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--neon-magenta);
+            margin-bottom: 20px;
+        }
+
+        .formula {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--neon-cyan), #fff, var(--neon-magenta));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            letter-spacing: 2px;
+        }
+
+        .formula-desc {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.7;
+        }
+
+        .formula-vars {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 16px;
+            margin-top: 24px;
+        }
+
+        .formula-var {
+            padding: 8px 18px;
+            border-radius: 12px;
+            background: rgba(0,240,255,0.06);
+            border: 1px solid rgba(0,240,255,0.15);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        .formula-var strong {
+            color: var(--neon-cyan);
+        }
+
+        /* ===== SIMULATION CANVAS ===== */
+        .sim-container {
+            padding: 24px;
+            margin: 30px 0;
+        }
+
+        .sim-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .sim-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .sim-canvas-wrapper {
+            position: relative;
+            border-radius: 14px;
+            overflow: hidden;
+            border: 1px solid rgba(0,240,255,0.1);
+            background: rgba(0,0,0,0.3);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            cursor: crosshair;
+        }
+
+        /* ===== CONTROLS ===== */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .control-group {
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(0,240,255,0.03);
+            border: 1px solid rgba(0,240,255,0.08);
+        }
+
+        .control-label {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--neon-cyan);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .control-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--neon-green);
+            background: rgba(57,255,20,0.08);
+            padding: 2px 10px;
+            border-radius: 6px;
+        }
+
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: rgba(0,240,255,0.12);
+            outline: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--neon-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 12px var(--neon-cyan);
+            border: 2px solid #fff;
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            background: var(--neon-cyan);
+            cursor: pointer;
+            box-shadow: 0 0 12px var(--neon-cyan);
+            border: 2px solid #fff;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn {
+            padding: 10px 24px;
+            border-radius: 12px;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            transition: var(--transition);
+            border: 1px solid;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-cyan {
+            background: rgba(0,240,255,0.1);
+            border-color: rgba(0,240,255,0.3);
+            color: var(--neon-cyan);
+        }
+        .btn-cyan:hover { background: rgba(0,240,255,0.2); box-shadow: 0 0 20px rgba(0,240,255,0.2); }
+
+        .btn-magenta {
+            background: rgba(255,0,229,0.1);
+            border-color: rgba(255,0,229,0.3);
+            color: var(--neon-magenta);
+        }
+        .btn-magenta:hover { background: rgba(255,0,229,0.2); box-shadow: 0 0 20px rgba(255,0,229,0.2); }
+
+        .btn-green {
+            background: rgba(57,255,20,0.1);
+            border-color: rgba(57,255,20,0.3);
+            color: var(--neon-green);
+        }
+        .btn-green:hover { background: rgba(57,255,20,0.2); box-shadow: 0 0 20px rgba(57,255,20,0.2); }
+
+        /* ===== QUIZ ===== */
+        .quiz-card {
+            padding: 30px;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .quiz-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 3px;
+            color: var(--neon-cyan);
+            margin-bottom: 8px;
+        }
+
+        .quiz-question {
+            font-size: 1.15rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .quiz-options {
+            display: grid;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 14px 20px;
+            border-radius: 12px;
+            background: rgba(0,240,255,0.04);
+            border: 1px solid rgba(0,240,255,0.1);
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 1rem;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 500;
+            color: var(--text-primary);
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quiz-option:hover:not(.selected) {
+            background: rgba(0,240,255,0.1);
+            border-color: rgba(0,240,255,0.3);
+        }
+
+        .quiz-option.correct {
+            background: rgba(57,255,20,0.12);
+            border-color: var(--neon-green);
+            color: var(--neon-green);
+        }
+
+        .quiz-option.wrong {
+            background: rgba(255,0,60,0.12);
+            border-color: var(--neon-red);
+            color: var(--neon-red);
+        }
+
+        .quiz-option .opt-letter {
+            width: 30px; height: 30px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+            background: rgba(0,240,255,0.08);
+            border: 1px solid rgba(0,240,255,0.15);
+            flex-shrink: 0;
+        }
+
+        .quiz-explanation {
+            margin-top: 16px;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .quiz-explanation.show { display: block; }
+
+        .quiz-explanation.correct-exp {
+            background: rgba(57,255,20,0.06);
+            border: 1px solid rgba(57,255,20,0.2);
+            color: var(--neon-green);
+        }
+
+        .quiz-explanation.wrong-exp {
+            background: rgba(255,0,60,0.06);
+            border: 1px solid rgba(255,0,60,0.2);
+            color: #ff6b8a;
+        }
+
+        /* ===== SCORE ===== */
+        .score-display {
+            text-align: center;
+            padding: 40px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .score-display.show { display: block; }
+
+        .score-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+        }
+
+        .score-label {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        .score-bar {
+            width: 100%;
+            max-width: 400px;
+            height: 8px;
+            border-radius: 4px;
+            background: rgba(255,255,255,0.08);
+            margin: 24px auto 0;
+            overflow: hidden;
+        }
+
+        .score-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 1s ease;
+        }
+
+        /* ===== RULE OF LEFT HAND ===== */
+        .hand-rule-box {
+            padding: 30px;
+            margin: 30px 0;
+            border-color: rgba(57,255,20,0.2);
+        }
+
+        .hand-rule-box h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--neon-green);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hand-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .hand-step {
+            padding: 18px;
+            border-radius: 12px;
+            background: rgba(57,255,20,0.04);
+            border: 1px solid rgba(57,255,20,0.1);
+            text-align: center;
+        }
+
+        .hand-step .step-num {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            opacity: 0.3;
+        }
+
+        .hand-step p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            margin-top: 6px;
+            line-height: 1.5;
+        }
+
+        /* ===== APPLICATIONS ===== */
+        .app-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 24px;
+            margin-top: 24px;
+        }
+
+        .app-card {
+            padding: 28px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .app-card .app-icon {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .app-card h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.95rem;
+            margin-bottom: 10px;
+        }
+
+        .app-card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* ===== 3D SIM SECTION ===== */
+        .vectors-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .vector-info {
+            padding: 12px 16px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .vector-info .vec-name {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .vector-info .vec-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        /* ===== TABS ===== */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 14px;
+            padding: 4px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .tab-btn.active {
+            background: rgba(0,240,255,0.12);
+            color: var(--neon-cyan);
+        }
+
+        /* ===== FOOTER ===== */
+        footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        footer a {
+            color: var(--neon-cyan);
+            text-decoration: none;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .header-inner { flex-direction: column; gap: 12px; }
+            nav { justify-content: center; }
+            .nav-btn { padding: 6px 12px; font-size: 0.8rem; }
+            .theory-grid { grid-template-columns: 1fr; }
+            .section-subtitle { padding-left: 0; }
+            main { padding: 140px 14px 40px; }
+        }
+
+        /* ===== TOOLTIP ===== */
+        .tooltip-container {
+            position: relative;
+            display: inline-block;
+            border-bottom: 1px dashed var(--neon-cyan);
+            cursor: help;
+        }
+
+        .tooltip-container .tooltip-text {
+            visibility: hidden;
+            opacity: 0;
+            position: absolute;
+            bottom: 120%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 8px 14px;
+            border-radius: 8px;
+            background: var(--dark-surface);
+            border: 1px solid var(--neon-cyan);
+            color: var(--text-primary);
+            font-size: 0.85rem;
+            white-space: nowrap;
+            z-index: 100;
+            transition: var(--transition);
+        }
+
+        .tooltip-container:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* ===== NEON TEXT GLOW ===== */
+        .glow-cyan { color: var(--neon-cyan); text-shadow: 0 0 8px rgba(0,240,255,0.4); }
+        .glow-magenta { color: var(--neon-magenta); text-shadow: 0 0 8px rgba(255,0,229,0.4); }
+        .glow-green { color: var(--neon-green); text-shadow: 0 0 8px rgba(57,255,20,0.4); }
+
+        /* ===== KEY POINTS ===== */
+        .key-point {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            margin-bottom: 14px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: rgba(255,230,0,0.03);
+            border-left: 3px solid var(--neon-yellow);
+        }
+
+        .key-point .kp-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .key-point p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* ===== PARTICLE CANVAS ===== */
+        #particleBg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ===== CHARGE SELECT ===== */
+        .charge-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .charge-btn {
+            padding: 6px 16px;
+            border-radius: 8px;
+            border: 1px solid;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            background: transparent;
+        }
+
+        .charge-btn.positive {
+            border-color: rgba(255,0,60,0.3);
+            color: var(--neon-red);
+        }
+        .charge-btn.positive.active, .charge-btn.positive:hover {
+            background: rgba(255,0,60,0.15);
+            box-shadow: 0 0 15px rgba(255,0,60,0.2);
+        }
+
+        .charge-btn.negative {
+            border-color: rgba(0,240,255,0.3);
+            color: var(--neon-cyan);
+        }
+        .charge-btn.negative.active, .charge-btn.negative:hover {
+            background: rgba(0,240,255,0.15);
+            box-shadow: 0 0 15px rgba(0,240,255,0.2);
+        }
+
+        /* ===== INFO ROWS ===== */
+        .info-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 16px;
+            border-radius: 10px;
+            background: rgba(0,0,0,0.2);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .info-row .info-label {
+            color: var(--text-secondary);
+            min-width: 100px;
+        }
+
+        .info-row .info-value {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon-cyan);
+            font-weight: 700;
+        }
+
+        /* ===== DIRECTION BTNS ===== */
+        .dir-btns {
+            display: flex; gap: 6px; flex-wrap: wrap;
+        }
+
+        .dir-btn {
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(0,240,255,0.15);
+            background: rgba(0,240,255,0.04);
+            color: var(--text-secondary);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.85rem;
+        }
+
+        .dir-btn.active, .dir-btn:hover {
+            border-color: var(--neon-cyan);
+            color: var(--neon-cyan);
+            background: rgba(0,240,255,0.12);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Background effects -->
+<canvas id="particleBg"></canvas>
+<div class="bg-animation"></div>
+<div class="bg-grid"></div>
+<div class="floating-orb orb-1"></div>
+<div class="floating-orb orb-2"></div>
+<div class="floating-orb orb-3"></div>
+
+<!-- Progress bar -->
+<div class="progress-bar-container">
+    <div class="progress-bar" id="progressBar"></div>
+</div>
+
+<!-- Header -->
+<header class="glass">
+    <div class="header-inner">
+        <div class="logo">
+            ФИЗИКА<span>10 КЛАСС</span>
+        </div>
+        <nav>
+            <button class="nav-btn active" onclick="showSection('intro')">🏠 Главная</button>
+            <button class="nav-btn" onclick="showSection('theory')">📖 Теория</button>
+            <button class="nav-btn" onclick="showSection('simulation')">🔬 Симуляция</button>
+            <button class="nav-btn" onclick="showSection('practice')">⚡ Практика</button>
+            <button class="nav-btn" onclick="showSection('quiz')">🎯 Тест</button>
+        </nav>
+    </div>
+</header>
+
+<!-- Main Content -->
+<main>
+
+    <!-- ==================== INTRO ==================== -->
+    <section class="section active" id="section-intro">
+        <div class="hero">
+            <div class="hero-badge">⚡ Электродинамика</div>
+            <h1>Сила Лоренца</h1>
+            <h2>Интерактивный урок</h2>
+            <p>Исследуйте одну из фундаментальных сил электродинамики — силу, действующую на движущийся заряд в магнитном поле. Интерактивные симуляции, визуализации и задачи помогут глубоко разобраться в теме.</p>
+            <button class="hero-cta" onclick="showSection('theory')">
+                <span>▶ НАЧАТЬ УРОК</span>
+            </button>
+        </div>
+
+        <div class="theory-grid" style="margin-top: 30px;">
+            <div class="theory-card glass cyan">
+                <h3><div class="card-icon">📖</div> Теория</h3>
+                <p>Определение, формула, правило левой руки, свойства силы Лоренца и её связь с силой Ампера.</p>
+            </div>
+            <div class="theory-card glass magenta">
+                <h3><div class="card-icon">🔬</div> Симуляция</h3>
+                <p>Интерактивная модель движения заряженной частицы в магнитном поле с настраиваемыми параметрами.</p>
+            </div>
+            <div class="theory-card glass green">
+                <h3><div class="card-icon">⚡</div> Практика</h3>
+                <p>Решение задач на расчёт силы Лоренца, радиуса окружности и периода обращения частицы.</p>
+            </div>
+            <div class="theory-card glass yellow">
+                <h3><div class="card-icon">🎯</div> Тест</h3>
+                <p>Проверьте свои знания: 8 вопросов с мгновенной обратной связью и подробными объяснениями.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== THEORY ==================== -->
+    <section class="section" id="section-theory">
+        <div class="section-title">
+            <div class="icon glass" style="background:rgba(0,240,255,0.1);">📖</div>
+            <span class="glow-cyan">Теоретический материал</span>
+        </div>
+        <div class="section-subtitle">Основные понятия и законы</div>
+
+        <!-- Definition -->
+        <div class="theory-card glass cyan" style="margin-bottom: 24px;">
+            <h3><div class="card-icon">📌</div> Определение</h3>
+            <p><strong style="color: var(--neon-cyan);">Сила Лоренца</strong> — это сила, действующая со стороны магнитного поля на движущуюся заряженную частицу. Названа в честь нидерландского физика <strong>Хендрика Антона Лоренца</strong> (1853–1928).</p>
+            <p style="margin-top:10px;">В более широком смысле, полная сила Лоренца включает и электрическую составляющую: <strong style="color:var(--neon-cyan);">F = qE + qv×B</strong>, но в рамках данного урока мы рассматриваем только магнитную составляющую.</p>
+        </div>
+
+        <!-- Main Formula -->
+        <div class="formula-box glass">
+            <div class="formula-label">Основная формула</div>
+            <div class="formula">F = q · v · B · sin α</div>
+            <p class="formula-desc">Модуль силы Лоренца равен произведению заряда частицы, её скорости, индукции магнитного поля и синуса угла между вектором скорости и вектором магнитной индукции.</p>
+            <div class="formula-vars">
+                <div class="formula-var"><strong>F</strong> — сила Лоренца (Н)</div>
+                <div class="formula-var"><strong>q</strong> — заряд частицы (Кл)</div>
+                <div class="formula-var"><strong>v</strong> — скорость (м/с)</div>
+                <div class="formula-var"><strong>B</strong> — магнитная индукция (Тл)</div>
+                <div class="formula-var"><strong>α</strong> — угол между v⃗ и B⃗</div>
+            </div>
+        </div>
+
+        <!-- Properties -->
+        <div style="margin-top: 36px; margin-bottom: 16px;">
+            <h3 style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--neon-yellow); display:flex; align-items:center; gap:10px;">
+                ⚡ Свойства силы Лоренца
+            </h3>
+        </div>
+
+        <div class="key-point">
+            <div class="kp-icon">🔄</div>
+            <p><strong style="color:var(--neon-yellow)">Не совершает работы.</strong> Сила Лоренца всегда перпендикулярна вектору скорости частицы, поэтому она не изменяет модуль скорости и кинетическую энергию частицы. Она лишь изменяет направление движения.</p>
+        </div>
+        <div class="key-point">
+            <div class="kp-icon">⭕</div>
+            <p><strong style="color:var(--neon-yellow)">Центростремительная сила.</strong> Если частица влетает перпендикулярно линиям магнитного поля, сила Лоренца играет роль центростремительной силы, и частица движется по окружности.</p>
+        </div>
+        <div class="key-point">
+            <div class="kp-icon">🌀</div>
+            <p><strong style="color:var(--neon-yellow)">Винтовая траектория.</strong> Если частица влетает под углом к линиям поля, она движется по спирали (винтовой линии). Составляющая скорости вдоль поля не меняется.</p>
+        </div>
+        <div class="key-point">
+            <div class="kp-icon">0️⃣</div>
+            <p><strong style="color:var(--neon-yellow)">Равна нулю при параллельности.</strong> Если вектор скорости параллелен вектору магнитной индукции (α = 0° или 180°), сила Лоренца равна нулю, и частица движется равномерно и прямолинейно.</p>
+        </div>
+
+        <!-- Left-hand rule -->
+        <div class="hand-rule-box glass">
+            <h3>✋ Правило левой руки</h3>
+            <p style="color:var(--text-secondary); line-height:1.7;">Для определения направления силы Лоренца, действующей на <strong>положительный</strong> заряд:</p>
+            <div class="hand-steps">
+                <div class="hand-step">
+                    <div class="step-num">01</div>
+                    <p>Расположите левую руку так, чтобы линии <strong style="color:var(--neon-green)">магнитной индукции B⃗</strong> входили в ладонь</p>
+                </div>
+                <div class="hand-step">
+                    <div class="step-num">02</div>
+                    <p>Четыре вытянутых пальца укажите по направлению <strong style="color:var(--neon-green)">скорости v⃗</strong> положительного заряда</p>
+                </div>
+                <div class="hand-step">
+                    <div class="step-num">03</div>
+                    <p>Отогнутый на 90° большой палец укажет направление <strong style="color:var(--neon-green)">силы Лоренца F⃗</strong></p>
+                </div>
+            </div>
+            <p style="color:var(--neon-orange); margin-top:16px; font-size:0.95rem;">⚠️ Для отрицательного заряда направление силы противоположно!</p>
+        </div>
+
+        <!-- Circle motion -->
+        <div class="formula-box glass" style="border-color: rgba(0,240,255,0.25);">
+            <div class="formula-label" style="color: var(--neon-cyan);">Движение по окружности (v ⊥ B)</div>
+            <div class="formula">R = mv / (qB)</div>
+            <p class="formula-desc">Радиус окружности, по которой движется заряженная частица в однородном магнитном поле, когда скорость перпендикулярна индукции.</p>
+            <div class="formula-vars">
+                <div class="formula-var"><strong>R</strong> — радиус (м)</div>
+                <div class="formula-var"><strong>m</strong> — масса частицы (кг)</div>
+                <div class="formula-var"><strong>T = 2πm/(qB)</strong> — период</div>
+            </div>
+        </div>
+
+        <!-- Connection with Ampere -->
+        <div class="theory-card glass magenta" style="margin-top:24px;">
+            <h3><div class="card-icon">🔗</div> Связь с силой Ампера</h3>
+            <p>Сила Ампера, действующая на проводник с током в магнитном поле — это суммарная сила Лоренца, действующая на все движущиеся заряды в проводнике. Таким образом, <strong style="color:var(--neon-magenta)">сила Лоренца является более фундаментальной</strong>, а сила Ампера — её макроскопическое проявление.</p>
+        </div>
+
+        <!-- Applications -->
+        <div style="margin-top:36px;">
+            <h3 style="font-family:'Orbitron',sans-serif; font-size:1.1rem; color:var(--neon-magenta); margin-bottom:8px; display:flex; align-items:center; gap:10px;">
+                🌍 Применение силы Лоренца
+            </h3>
+        </div>
+        <div class="app-cards">
+            <div class="app-card glass">
+                <div class="app-icon">📺</div>
+                <h4 class="glow-cyan">Кинескопы (ЭЛТ)</h4>
+                <p>Электронные лучи отклоняются магнитным полем для формирования изображения на экране.</p>
+            </div>
+            <div class="app-card glass">
+                <div class="app-icon">🔬</div>
+                <h4 class="glow-magenta">Масс-спектрометр</h4>
+                <p>Разделение ионов по массам: частицы с разной массой движутся по окружностям разных радиусов.</p>
+            </div>
+            <div class="app-card glass">
+                <div class="app-icon">⚛️</div>
+                <h4 class="glow-green">Ускорители частиц</h4>
+                <p>Циклотроны и синхротроны используют магнитное поле для удержания частиц на круговых орбитах.</p>
+            </div>
+            <div class="app-card glass">
+                <div class="app-icon">🌌</div>
+                <h4 class="glow-cyan">Полярные сияния</h4>
+                <p>Заряженные частицы солнечного ветра закручиваются по спирали вдоль магнитных линий Земли.</p>
+            </div>
+            <div class="app-card glass">
+                <div class="app-icon">💿</div>
+                <h4 class="glow-magenta">Датчик Холла</h4>
+                <p>Используется для измерения магнитного поля, основан на отклонении зарядов в проводнике.</p>
+            </div>
+            <div class="app-card glass">
+                <div class="app-icon">🧲</div>
+                <h4 class="glow-green">МГД-генераторы</h4>
+                <p>Магнитогидродинамические генераторы преобразуют энергию плазмы в электрическую.</p>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:40px;">
+            <button class="btn btn-cyan" onclick="showSection('simulation')" style="font-size:1.1rem; padding:14px 32px;">
+                🔬 Перейти к симуляции →
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== SIMULATION ==================== -->
+    <section class="section" id="section-simulation">
+        <div class="section-title">
+            <div class="icon glass" style="background:rgba(255,0,229,0.1);">🔬</div>
+            <span class="glow-magenta">Интерактивная симуляция</span>
+        </div>
+        <div class="section-subtitle">Движение заряженной частицы в магнитном поле</div>
+
+        <div class="sim-container glass">
+            <div class="sim-header">
+                <div class="sim-title glow-cyan">⚡ Траектория частицы</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn btn-green" onclick="toggleSimulation()" id="simToggleBtn">▶ Запуск</button>
+                    <button class="btn btn-magenta" onclick="resetSimulation()">↺ Сброс</button>
+                </div>
+            </div>
+
+            <div class="sim-canvas-wrapper">
+                <canvas id="simCanvas" width="1000" height="500"></canvas>
+            </div>
+
+            <!-- Vectors display -->
+            <div class="vectors-display">
+                <div class="vector-info glass" style="border-color:rgba(255,0,60,0.2);">
+                    <div class="vec-name" style="color:var(--neon-red);">СКОРОСТЬ v</div>
+                    <div class="vec-value" id="vecV" style="color:var(--neon-red);">0 м/с</div>
+                </div>
+                <div class="vector-info glass" style="border-color:rgba(0,240,255,0.2);">
+                    <div class="vec-name" style="color:var(--neon-cyan);">ИНДУКЦИЯ B</div>
+                    <div class="vec-value" id="vecB" style="color:var(--neon-cyan);">0 Тл</div>
+                </div>
+                <div class="vector-info glass" style="border-color:rgba(57,255,20,0.2);">
+                    <div class="vec-name" style="color:var(--neon-green);">СИЛА F</div>
+                    <div class="vec-value" id="vecF" style="color:var(--neon-green);">0 Н</div>
+                </div>
+                <div class="vector-info glass" style="border-color:rgba(255,230,0,0.2);">
+                    <div class="vec-name" style="color:var(--neon-yellow);">РАДИУС R</div>
+                    <div class="vec-value" id="vecR" style="color:var(--neon-yellow);">0 м</div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-grid">
+                <div class="control-group">
+                    <div class="control-label">
+                        Скорость (×10⁶ м/с)
+                        <span class="control-value" id="speedVal">5.0</span>
+                    </div>
+                    <input type="range" id="speedSlider" min="1" max="20" step="0.5" value="5" oninput="updateControls()">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">
+                        Магнитная индукция (мТл)
+                        <span class="control-value" id="bFieldVal">50</span>
+                    </div>
+                    <input type="range" id="bFieldSlider" min="5" max="200" step="5" value="50" oninput="updateControls()">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">
+                        Угол влёта α (°)
+                        <span class="control-value" id="angleVal">90</span>
+                    </div>
+                    <input type="range" id="angleSlider" min="0" max="180" step="5" value="90" oninput="updateControls()">
+                </div>
+                <div class="control-group">
+                    <div class="control-label">Знак заряда</div>
+                    <div class="charge-btns" style="margin-top:6px;">
+                        <button class="charge-btn positive active" onclick="setCharge(1)">+ Положительный</button>
+                        <button class="charge-btn negative" onclick="setCharge(-1)">− Отрицательный</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-label">Частица</div>
+                    <div class="dir-btns" style="margin-top:6px;">
+                        <button class="dir-btn active" onclick="setParticle('electron')">e⁻ Электрон</button>
+                        <button class="dir-btn" onclick="setParticle('proton')">p⁺ Протон</button>
+                        <button class="dir-btn" onclick="setParticle('alpha')">α Альфа</button>
+                    </div>
+                </div>
+                <div class="control-group">
+                    <div class="control-label">Направление B⃗</div>
+                    <div class="dir-btns" style="margin-top:6px;">
+                        <button class="dir-btn active" onclick="setBDirection('into')">⊗ В экран</button>
+                        <button class="dir-btn" onclick="setBDirection('outof')">⊙ Из экрана</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:40px;">
+            <button class="btn btn-green" onclick="showSection('practice')" style="font-size:1.1rem; padding:14px 32px;">
+                ⚡ Перейти к задачам →
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== PRACTICE ==================== -->
+    <section class="section" id="section-practice">
+        <div class="section-title">
+            <div class="icon glass" style="background:rgba(57,255,20,0.1);">⚡</div>
+            <span class="glow-green">Практика</span>
+        </div>
+        <div class="section-subtitle">Решение задач с пошаговым объяснением</div>
+
+        <!-- Task 1 -->
+        <div class="quiz-card glass" id="task1">
+            <div class="quiz-number">ЗАДАЧА 01</div>
+            <div class="quiz-question">
+                Протон (m = 1.67×10⁻²⁷ кг, q = 1.6×10⁻¹⁹ Кл) движется со скоростью v = 2×10⁶ м/с перпендикулярно однородному магнитному полю с индукцией B = 0.1 Тл. Найдите: а) силу Лоренца; б) радиус окружности; в) период обращения.
+            </div>
+            <button class="btn btn-green" onclick="toggleSolution('sol1')">📝 Показать решение</button>
+            <div id="sol1" style="display:none; margin-top:20px;">
+                <div class="key-point">
+                    <div class="kp-icon">📐</div>
+                    <p><strong style="color:var(--neon-green)">а) Сила Лоренца:</strong><br>
+                    F = qvB·sin90° = qvB<br>
+                    F = 1.6×10⁻¹⁹ × 2×10⁶ × 0.1 = <strong style="color:var(--neon-cyan)">3.2×10⁻¹⁴ Н</strong></p>
+                </div>
+                <div class="key-point">
+                    <div class="kp-icon">⭕</div>
+                    <p><strong style="color:var(--neon-green)">б) Радиус окружности:</strong><br>
+                    R = mv/(qB)<br>
+                    R = (1.67×10⁻²⁷ × 2×10⁶) / (1.6×10⁻¹⁹ × 0.1)<br>
+                    R = 3.34×10⁻²¹ / 1.6×10⁻²⁰ = <strong style="color:var(--neon-cyan)">0.209 м ≈ 20.9 см</strong></p>
+                </div>
+                <div class="key-point">
+                    <div class="kp-icon">⏱️</div>
+                    <p><strong style="color:var(--neon-green)">в) Период обращения:</strong><br>
+                    T = 2πm/(qB)<br>
+                    T = 2π × 1.67×10⁻²⁷ / (1.6×10⁻¹⁹ × 0.1)<br>
+                    T = 1.049×10⁻²⁶ / 1.6×10⁻²⁰ = <strong style="color:var(--neon-cyan)">6.56×10⁻⁷ с ≈ 0.656 мкс</strong></p>
+                </div>
+                <div class="key-point">
+                    <div class="kp-icon">💡</div>
+                    <p><strong style="color:var(--neon-yellow)">Обратите внимание:</strong> Период обращения не зависит от скорости частицы! Это свойство используется в циклотронах.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task 2 -->
+        <div class="quiz-card glass" id="task2">
+            <div class="quiz-number">ЗАДАЧА 02</div>
+            <div class="quiz-question">
+                Электрон влетает в однородное магнитное поле с индукцией B = 0.05 Тл под углом 30° к линиям магнитной индукции со скоростью v = 10⁷ м/с. Определите радиус винтовой линии и шаг спирали.
+            </div>
+            <button class="btn btn-green" onclick="toggleSolution('sol2')">📝 Показать решение</button>
+            <div id="sol2" style="display:none; margin-top:20px;">
+                <div class="key-point">
+                    <div class="kp-icon">📐</div>
+                    <p><strong style="color:var(--neon-green)">Разложение скорости:</strong><br>
+                    v⊥ = v·sin30° = 10⁷ × 0.5 = 5×10⁶ м/с (перпендикулярная)<br>
+                    v∥ = v·cos30° = 10⁷ × 0.866 = 8.66×10⁶ м/с (параллельная)</p>
+                </div>
+                <div class="key-point">
+                    <div class="kp-icon">⭕</div>
+                    <p><strong style="color:var(--neon-green)">Радиус спирали:</strong><br>
+                    R = mv⊥/(eB) = (9.1×10⁻³¹ × 5×10⁶) / (1.6×10⁻¹⁹ × 0.05)<br>
+                    R = 4.55×10⁻²⁴ / 8×10⁻²¹ = <strong style="color:var(--neon-cyan)">5.69×10⁻⁴ м ≈ 0.57 мм</strong></p>
+                </div>
+                <div class="key-point">
+                    <div class="kp-icon">📏</div>
+                    <p><strong style="color:var(--neon-green)">Шаг спирали:</strong><br>
+                    T = 2πm/(eB) = 2π × 9.1×10⁻³¹ / (1.6×10⁻¹⁹ × 0.05) = 7.15×10⁻¹⁰ с<br>
+                    h = v∥ × T = 8.66×10⁶ × 7.15×10⁻¹⁰ = <strong style="color:var(--neon-cyan)">6.19×10⁻³ м ≈ 6.2 мм</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Task 3 -->
+        <div class="quiz-card glass" id="task3">
+            <div class="quiz-number">ЗАДАЧА 03 — Самостоятельная</div>
+            <div class="quiz-question">
+                Альфа-частица (m = 6.64×10⁻²⁷ кг, q = 3.2×10⁻¹⁹ Кл) движется в магнитном поле с индукцией B = 0.2 Тл по окружности радиусом R = 0.5 м. Найдите скорость и кинетическую энергию частицы.
+            </div>
+            <div style="margin-top:16px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+                <input type="text" id="task3answer" placeholder="Введите скорость (×10⁶ м/с)" style="
+                    padding: 12px 18px;
+                    border-radius: 12px;
+                    border: 1px solid rgba(0,240,255,0.2);
+                    background: rgba(0,0,0,0.3);
+                    color: var(--text-primary);
+                    font-family: 'JetBrains Mono', monospace;
+                    font-size: 1rem;
+                    outline: none;
+                    flex: 1;
+                    min-width: 200px;
+                ">
+                <button class="btn btn-cyan" onclick="checkTask3()">Проверить</button>
+            </div>
+            <div id="task3result" style="margin-top:12px;"></div>
+            <button class="btn btn-green" onclick="toggleSolution('sol3')" style="margin-top:12px;">📝 Показать решение</button>
+            <div id="sol3" style="display:none; margin-top:20px;">
+                <div class="key-point">
+                    <div class="kp-icon">📐</div>
+                    <p><strong style="color:var(--neon-green)">Скорость:</strong><br>
+                    Из R = mv/(qB) → v = qBR/m<br>
+                    v = (3.2×10⁻¹⁹ × 0.2 × 0.5) / 6.64×10⁻²⁷<br>
+                    v = 3.2×10⁻²⁰ / 6.64×10⁻²⁷ = <strong style="color:var(--neon-cyan)">4.82×10⁶ м/с ≈ 4.8×10⁶ м/с</strong></p>
+                </div>
+                <div class="key-point">
+                    <div class="kp-icon">⚡</div>
+                    <p><strong style="color:var(--neon-green)">Кинетическая энергия:</strong><br>
+                    Eк = mv²/2 = 6.64×10⁻²⁷ × (4.82×10⁶)² / 2<br>
+                    Eк = 6.64×10⁻²⁷ × 2.323×10¹³ / 2 = <strong style="color:var(--neon-cyan)">7.71×10⁻¹⁴ Дж ≈ 0.48 МэВ</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <div style="text-align:center; margin-top:40px;">
+            <button class="btn btn-magenta" onclick="showSection('quiz')" style="font-size:1.1rem; padding:14px 32px;">
+                🎯 Перейти к тесту →
+            </button>
+        </div>
+    </section>
+
+    <!-- ==================== QUIZ ==================== -->
+    <section class="section" id="section-quiz">
+        <div class="section-title">
+            <div class="icon glass" style="background:rgba(255,230,0,0.1);">🎯</div>
+            <span class="glow-cyan">Проверка знаний</span>
+        </div>
+        <div class="section-subtitle">Ответьте на 8 вопросов для оценки усвоения материала</div>
+
+        <div id="quizContainer"></div>
+
+        <div class="score-display glass" id="scoreDisplay">
+            <div class="score-number" id="scoreNumber">0/8</div>
+            <div class="score-label" id="scoreLabel">Правильных ответов</div>
+            <div class="score-bar">
+                <div class="score-bar-fill" id="scoreBarFill" style="width:0%"></div>
+            </div>
+            <div style="margin-top:24px;">
+                <button class="btn btn-cyan" onclick="resetQuiz()" style="font-size:1.05rem; padding:12px 28px;">
+                    ↺ Пройти тест заново
+                </button>
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Интерактивный урок «Сила Лоренца» · 10 класс · Электродинамика</p>
+</footer>
+
+<script>
+// ===========================
+// NAVIGATION & SECTIONS
+// ===========================
+const sections = ['intro', 'theory', 'simulation', 'practice', 'quiz'];
+let currentSection = 0;
+
+function showSection(name) {
+    const idx = sections.indexOf(name);
+    if (idx === -1) return;
+    currentSection = idx;
+
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('section-' + name).classList.add('active');
+
+    document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+        btn.classList.toggle('active', i === idx);
+    });
+
+    // Update progress
+    const progress = ((idx + 1) / sections.length) * 100;
+    document.getElementById('progressBar').style.width = progress + '%';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    // Init sim if needed
+    if (name === 'simulation') {
+        initSimulation();
+    }
+}
+
+// ===========================
+// SOLUTION TOGGLE
+// ===========================
+function toggleSolution(id) {
+    const el = document.getElementById(id);
+    const btn = el.previousElementSibling;
+    if (el.style.display === 'none') {
+        el.style.display = 'block';
+        btn.textContent = '🔽 Скрыть решение';
+    } else {
+        el.style.display = 'none';
+        btn.textContent = '📝 Показать решение';
+    }
+}
+
+// ===========================
+// TASK 3 CHECK
+// ===========================
+function checkTask3() {
+    const input = document.getElementById('task3answer').value.replace(',', '.');
+    const val = parseFloat(input);
+    const resultDiv = document.getElementById('task3result');
+
+    if (isNaN(val)) {
+        resultDiv.innerHTML = '<span style="color:var(--neon-orange)">⚠️ Введите число</span>';
+        return;
+    }
+
+    if (Math.abs(val - 4.82) < 0.15 || Math.abs(val - 4.8) < 0.15) {
+        resultDiv.innerHTML = '<div class="quiz-explanation correct-exp show">✅ Верно! v ≈ 4.82×10⁶ м/с. Отличная работа!</div>';
+    } else {
+        resultDiv.innerHTML = '<div class="quiz-explanation wrong-exp show">❌ Неверно. Подсказка: используйте формулу v = qBR/m. Попробуйте ещё раз!</div>';
+    }
+}
+
+// ===========================
+// SIMULATION
+// ===========================
+let simCanvas, simCtx;
+let simRunning = false;
+let simAnimId = null;
+
+const particles = {
+    electron: { name: 'Электрон', mass: 9.109e-31, charge: 1.6e-19, sign: -1 },
+    proton: { name: 'Протон', mass: 1.672e-27, charge: 1.6e-19, sign: 1 },
+    alpha: { name: 'Альфа', mass: 6.644e-27, charge: 3.2e-19, sign: 1 }
+};
+
+let simState = {
+    particle: 'electron',
+    chargeSign: -1,
+    speed: 5e6,
+    bField: 0.05,
+    angle: 90,
+    bDirection: 'into', // 'into' or 'outof'
+    x: 0, y: 0,
+    vx: 0, vy: 0,
+    trail: [],
+    time: 0
+};
+
+function initSimulation() {
+    simCanvas = document.getElementById('simCanvas');
+    simCtx = simCanvas.getContext('2d');
+
+    const rect = simCanvas.parentElement.getBoundingClientRect();
+    simCanvas.width = Math.min(1000, rect.width);
+    simCanvas.height = 500;
+
+    resetSimulation();
+    drawSim();
+}
+
+function resetSimulation() {
+    if (simAnimId) cancelAnimationFrame(simAnimId);
+    simRunning = false;
+    document.getElementById('simToggleBtn').innerHTML = '▶ Запуск';
+
+    const p = particles[simState.particle];
+    const speedMul = parseFloat(document.getElementById('speedSlider').value);
+    const bMul = parseFloat(document.getElementById('bFieldSlider').value);
+    const angleDeg = parseFloat(document.getElementById('angleSlider').value);
+
+    simState.speed = speedMul * 1e6;
+    simState.bField = bMul * 1e-3;
+    simState.angle = angleDeg;
+    simState.chargeSign = p.sign * (document.querySelector('.charge-btn.positive.active') ? 1 : -1);
+
+    // Handle particle selector
+    if (simState.particle === 'electron') {
+        simState.chargeSign = document.querySelector('.charge-btn.negative.active') ? -1 : 1;
+        // Electron is inherently negative, but user can choose positive for positron
+    }
+
+    const angleRad = angleDeg * Math.PI / 180;
+    simState.vx = simState.speed * Math.cos(angleRad) * 0; // start moving right initially
+    simState.vy = -simState.speed; // upward
+
+    // Calculate display scale
+    const q = p.charge;
+    const m = p.mass;
+    const v = simState.speed;
+    const B = simState.bField;
+    const sinA = Math.sin(angleRad);
+
+    // Perpendicular component determines radius
+    const vPerp = v * sinA;
+    const R = (vPerp > 0 && B > 0) ? (m * vPerp) / (q * B) : 0;
+    const F = q * v * B * sinA;
+
+    // Scale so the trajectory fits in the canvas
+    let scale;
+    if (R > 0) {
+        scale = Math.min(simCanvas.width, simCanvas.height) / (4 * R);
+    } else {
+        scale = 1;
+    }
+    simState.scale = scale;
+
+    // Starting position
+    simState.x = simCanvas.width * 0.2;
+    simState.y = simCanvas.height * 0.5;
+    simState.trail = [];
+    simState.time = 0;
+
+    updateDisplayValues();
+    if (simCtx) drawSim();
+}
+
+function updateControls() {
+    const speedMul = parseFloat(document.getElementById('speedSlider').value);
+    const bMul = parseFloat(document.getElementById('bFieldSlider').value);
+    const angleDeg = parseFloat(document.getElementById('angleSlider').value);
+
+    document.getElementById('speedVal').textContent = speedMul.toFixed(1);
+    document.getElementById('bFieldVal').textContent = bMul;
+    document.getElementById('angleVal').textContent = angleDeg;
+
+    simState.speed = speedMul * 1e6;
+    simState.bField = bMul * 1e-3;
+    simState.angle = angleDeg;
+
+    if (!simRunning) resetSimulation();
+}
+
+function setCharge(sign) {
+    document.querySelectorAll('.charge-btn').forEach(b => b.classList.remove('active'));
+    if (sign === 1) {
+        document.querySelector('.charge-btn.positive').classList.add('active');
+    } else {
+        document.querySelector('.charge-btn.negative').classList.add('active');
+    }
+    if (!simRunning) resetSimulation();
+}
+
+function setParticle(type) {
+    simState.particle = type;
+    document.querySelectorAll('.control-group .dir-btns:first-of-type .dir-btn, .control-group:nth-child(5) .dir-btn').forEach(b => b.classList.remove('active'));
+    // Highlight correct button
+    const btns = document.querySelectorAll('.control-group')[4].querySelectorAll('.dir-btn');
+    btns.forEach(b => {
+        b.classList.remove('active');
+        if (b.textContent.includes(type === 'electron' ? 'Электрон' : type === 'proton' ? 'Протон' : 'Альфа')) {
+            b.classList.add('active');
+        }
+    });
+
+    // Auto-set charge
+    if (type === 'electron') {
+        setCharge(-1);
+    } else {
+        setCharge(1);
+    }
+
+    if (!simRunning) resetSimulation();
+}
+
+function setBDirection(dir) {
+    simState.bDirection = dir;
+    const btns = document.querySelectorAll('.control-group')[5].querySelectorAll('.dir-btn');
+    btns.forEach(b => {
+        b.classList.remove('active');
+        if ((dir === 'into' && b.textContent.includes('В экран')) ||
+            (dir === 'outof' && b.textContent.includes('Из экрана'))) {
+            b.classList.add('active');
+        }
+    });
+    if (!simRunning) resetSimulation();
+}
+
+function updateDisplayValues() {
+    const p = particles[simState.particle];
+    const v = simState.speed;
+    const B = simState.bField;
+    const angleRad = simState.angle * Math.PI / 180;
+    const sinA = Math.sin(angleRad);
+    const F = p.charge * v * B * sinA;
+    const vPerp = v * sinA;
+    const R = (vPerp > 0 && B > 0) ? (p.mass * vPerp) / (p.charge * B) : 0;
+
+    document.getElementById('vecV').textContent = (v / 1e6).toFixed(1) + '×10⁶ м/с';
+    document.getElementById('vecB').textContent = (B * 1000).toFixed(0) + ' мТл';
+    document.getElementById('vecF').textContent = F.toExponential(2) + ' Н';
+    document.getElementById('vecR').textContent = R > 0 ? R.toExponential(2) + ' м' : '∞';
+}
+
+function toggleSimulation() {
+    if (simRunning) {
+        simRunning = false;
+        if (simAnimId) cancelAnimationFrame(simAnimId);
+        document.getElementById('simToggleBtn').innerHTML = '▶ Запуск';
+    } else {
+        simRunning = true;
+        document.getElementById('simToggleBtn').innerHTML = '⏸ Пауза';
+        simLoop();
+    }
+}
+
+function simLoop() {
+    if (!simRunning) return;
+
+    const p = particles[simState.particle];
+    const q = p.charge;
+    const m = p.mass;
+    const B = simState.bField;
+    const angleRad = simState.angle * Math.PI / 180;
+    const sinA = Math.sin(angleRad);
+    const vPerp = simState.speed * sinA;
+
+    // Determine effective charge sign
+    const isPositive = document.querySelector('.charge-btn.positive.active') !== null;
+    const effectiveSign = isPositive ? 1 : -1;
+    const bSign = simState.bDirection === 'into' ? 1 : -1;
+
+    // Calculate radius in pixels
+    const R_real = (vPerp > 0 && B > 0) ? (m * vPerp) / (q * B) : 0;
+    let R_px = R_real * simState.scale;
+
+    // Clamp radius for visual
+    if (R_px < 5) R_px = 5;
+    if (R_px > 2000) R_px = 2000;
+
+    if (simState.trail.length === 0) {
+        simState.trail.push({ x: simState.x, y: simState.y });
+    }
+
+    // Angular velocity
+    if (R_px > 0 && vPerp > 0) {
+        const omega = (vPerp * simState.scale) / R_px; // in canvas pixels
+        const dt = 0.03;
+        simState.time += dt;
+
+        // Direction factor
+        const dirFactor = effectiveSign * bSign;
+
+        // Calculate circular motion
+        const cx = simState.trail[0].x + R_px * dirFactor;
+        const cy = simState.trail[0].y;
+
+        // Recalculate center based on trajectory
+        const initialAngle = Math.atan2(simState.trail[0].y - cy, simState.trail[0].x - cx);
+
+        const currentAngle = initialAngle - dirFactor * omega * simState.time;
+
+        simState.x = cx + R_px * Math.cos(currentAngle);
+        simState.y = cy + R_px * Math.sin(currentAngle);
+
+        simState.trail.push({ x: simState.x, y: simState.y });
+        if (simState.trail.length > 3000) simState.trail.shift();
+    }
+
+    drawSim();
+    simAnimId = requestAnimationFrame(simLoop);
+}
+
+function drawSim() {
+    const ctx = simCtx;
+    const W = simCanvas.width;
+    const H = simCanvas.height;
+
+    // Clear
+    ctx.fillStyle = 'rgba(6,8,15,0.95)';
+    ctx.fillRect(0, 0, W, H);
+
+    // Draw magnetic field indicators
+    const bSymbol = simState.bDirection === 'into' ? '×' : '·';
+    ctx.fillStyle = 'rgba(0,240,255,0.12)';
+    ctx.font = simState.bDirection === 'into' ? '14px monospace' : '20px monospace';
+    for (let x = 30; x < W; x += 40) {
+        for (let y = 30; y < H; y += 40) {
+            ctx.fillText(bSymbol, x - 4, y + 4);
+        }
+    }
+
+    // Draw trail
+    if (simState.trail.length > 1) {
+        for (let i = 1; i < simState.trail.length; i++) {
+            const alpha = Math.max(0.05, i / simState.trail.length);
+            const isPos = document.querySelector('.charge-btn.positive.active') !== null;
+            const r = isPos ? 255 : 0;
+            const g = isPos ? 60 : 200;
+            const b = isPos ? 60 : 255;
+            ctx.strokeStyle = `rgba(${r},${g},${b},${alpha})`;
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(simState.trail[i-1].x, simState.trail[i-1].y);
+            ctx.lineTo(simState.trail[i].x, simState.trail[i].y);
+            ctx.stroke();
+        }
+    }
+
+    // Draw particle
+    const isPositive = document.querySelector('.charge-btn.positive.active') !== null;
+    const pColor = isPositive ? '#ff003c' : '#00f0ff';
+    const pGlow = isPositive ? 'rgba(255,0,60,0.4)' : 'rgba(0,240,255,0.4)';
+
+    ctx.beginPath();
+    ctx.arc(simState.x, simState.y, 8, 0, Math.PI * 2);
+    ctx.fillStyle = pColor;
+    ctx.fill();
+    ctx.shadowColor = pColor;
+    ctx.shadowBlur = 20;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    // Outer glow
+    ctx.beginPath();
+    ctx.arc(simState.x, simState.y, 14, 0, Math.PI * 2);
+    ctx.strokeStyle = pGlow;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Charge label
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 12px JetBrains Mono';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(isPositive ? '+' : '−', simState.x, simState.y);
+    ctx.textAlign = 'start';
+    ctx.textBaseline = 'alphabetic';
+
+    // Draw velocity vector
+    if (simState.trail.length > 2) {
+        const last = simState.trail[simState.trail.length - 1];
+        const prev = simState.trail[Math.max(0, simState.trail.length - 5)];
+        const dx = last.x - prev.x;
+        const dy = last.y - prev.y;
+        const len = Math.sqrt(dx * dx + dy * dy);
+        if (len > 0) {
+            const nx = dx / len;
+            const ny = dy / len;
+            const arrowLen = 40;
+
+            ctx.beginPath();
+            ctx.moveTo(simState.x, simState.y);
+            ctx.lineTo(simState.x + nx * arrowLen, simState.y + ny * arrowLen);
+            ctx.strokeStyle = 'rgba(255,230,0,0.8)';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Arrowhead
+            const angle = Math.atan2(ny, nx);
+            ctx.beginPath();
+            ctx.moveTo(simState.x + nx * arrowLen, simState.y + ny * arrowLen);
+            ctx.lineTo(simState.x + nx * arrowLen - 10 * Math.cos(angle - 0.4),
+                       simState.y + ny * arrowLen - 10 * Math.sin(angle - 0.4));
+            ctx.moveTo(simState.x + nx * arrowLen, simState.y + ny * arrowLen);
+            ctx.lineTo(simState.x + nx * arrowLen - 10 * Math.cos(angle + 0.4),
+                       simState.y + ny * arrowLen - 10 * Math.sin(angle + 0.4));
+            ctx.stroke();
+
+            // v label
+            ctx.fillStyle = 'rgba(255,230,0,0.9)';
+            ctx.font = 'bold 13px Orbitron';
+            ctx.fillText('v⃗', simState.x + nx * arrowLen + 8, simState.y + ny * arrowLen);
+        }
+    }
+
+    // Legend
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.font = '12px Rajdhani';
+    const pName = particles[simState.particle].name;
+    ctx.fillText(`Частица: ${pName}`, 14, H - 38);
+    ctx.fillText(`B⃗ — ${simState.bDirection === 'into' ? 'в экран (×)' : 'из экрана (·)'}`, 14, H - 22);
+    ctx.fillStyle = 'rgba(255,230,0,0.6)';
+    ctx.fillText('Жёлтый — вектор скорости v⃗', 14, H - 6);
+}
+
+// ===========================
+// QUIZ
+// ===========================
+const quizData = [
+    {
+        q: "Сила Лоренца действует на:",
+        opts: ["Неподвижный заряд в магнитном поле", "Движущийся заряд в магнитном поле", "Любой заряд в электрическом поле", "Проводник с током"],
+        correct: 1,
+        explanation: "Сила Лоренца — это сила, действующая на движущийся заряд со стороны магнитного поля. На неподвижный заряд магнитное поле не действует."
+    },
+    {
+        q: "Как направлена сила Лоренца относительно скорости частицы?",
+        opts: ["Параллельно скорости", "Перпендикулярно скорости", "Под углом 45°", "Противоположно скорости"],
+        correct: 1,
+        explanation: "Сила Лоренца всегда перпендикулярна вектору скорости (и вектору B⃗). Именно поэтому она не совершает работы и не изменяет модуль скорости."
+    },
+    {
+        q: "В каком случае сила Лоренца равна нулю?",
+        opts: ["Когда заряд покоится", "Когда v⃗ ∥ B⃗ (скорость параллельна индукции)", "Оба ответа верны", "Когда заряд отрицательный"],
+        correct: 2,
+        explanation: "F = qvBsinα. Сила равна нулю при v=0 (покой) и при α=0°/180° (v⃗ параллельна B⃗), т.к. sin0° = sin180° = 0."
+    },
+    {
+        q: "По какой траектории движется заряд, влетевший перпендикулярно линиям B⃗?",
+        opts: ["Прямая линия", "Парабола", "Окружность", "Эллипс"],
+        correct: 2,
+        explanation: "При v⊥B сила Лоренца играет роль центростремительной силы, постоянной по модулю и перпендикулярной скорости, что даёт движение по окружности."
+    },
+    {
+        q: "Формула радиуса окружности, по которой движется заряд (v⊥B):",
+        opts: ["R = qB/(mv)", "R = mv/(qB)", "R = qv/(mB)", "R = mB/(qv)"],
+        correct: 1,
+        explanation: "Приравниваем силу Лоренца к центростремительной силе: qvB = mv²/R → R = mv/(qB)."
+    },
+    {
+        q: "Совершает ли сила Лоренца работу над частицей?",
+        opts: ["Да, положительную", "Да, отрицательную", "Нет, никогда", "Зависит от знака заряда"],
+        correct: 2,
+        explanation: "Сила Лоренца перпендикулярна скорости, поэтому A = F·s·cos90° = 0. Она не изменяет кинетическую энергию частицы."
+    },
+    {
+        q: "Период обращения заряженной частицы в магнитном поле:",
+        opts: ["Зависит от скорости", "Не зависит от скорости", "Зависит от радиуса траектории", "Зависит от кинетической энергии"],
+        correct: 1,
+        explanation: "T = 2πm/(qB). Период зависит только от массы, заряда и индукции. Это свойство используется в циклотронах."
+    },
+    {
+        q: "Электрон влетает в магнитное поле под углом 30° к линиям B⃗. Траектория будет:",
+        opts: ["Окружность", "Прямая линия", "Парабола", "Винтовая линия (спираль)"],
+        correct: 3,
+        explanation: "При влёте под углом к B⃗ перпендикулярная составляющая создаёт круговое движение, а параллельная не меняется. Результат — винтовая (спиральная) траектория."
+    }
+];
+
+let quizAnswered = 0;
+let quizCorrect = 0;
+
+function buildQuiz() {
+    const container = document.getElementById('quizContainer');
+    container.innerHTML = '';
+
+    quizData.forEach((item, idx) => {
+        const letters = ['А', 'Б', 'В', 'Г'];
+        let optsHtml = '';
+        item.opts.forEach((opt, oi) => {
+            optsHtml += `<button class="quiz-option" data-q="${idx}" data-o="${oi}" onclick="answerQuiz(${idx}, ${oi}, this)">
+                <span class="opt-letter">${letters[oi]}</span>
+                ${opt}
+            </button>`;
+        });
+
+        container.innerHTML += `
+            <div class="quiz-card glass" id="quiz-q${idx}">
+                <div class="quiz-number">ВОПРОС ${String(idx + 1).padStart(2, '0')} / 08</div>
+                <div class="quiz-question">${item.q}</div>
+                <div class="quiz-options">${optsHtml}</div>
+                <div class="quiz-explanation" id="quiz-exp-${idx}"></div>
+            </div>
+        `;
+    });
+}
+
+function answerQuiz(qIdx, oIdx, btn) {
+    const card = document.getElementById(`quiz-q${qIdx}`);
+    const options = card.querySelectorAll('.quiz-option');
+
+    // Check if already answered
+    if (card.dataset.answered === 'true') return;
+    card.dataset.answered = 'true';
+
+    const isCorrect = oIdx === quizData[qIdx].correct;
+
+    options.forEach((opt, i) => {
+        opt.style.pointerEvents = 'none';
+        if (i === quizData[qIdx].correct) {
+            opt.classList.add('correct');
+        }
+        if (i === oIdx && !isCorrect) {
+            opt.classList.add('wrong');
+        }
+    });
+
+    const expDiv = document.getElementById(`quiz-exp-${qIdx}`);
+    expDiv.className = `quiz-explanation show ${isCorrect ? 'correct-exp' : 'wrong-exp'}`;
+    expDiv.innerHTML = `${isCorrect ? '✅ Верно!' : '❌ Неверно.'} ${quizData[qIdx].explanation}`;
+
+    quizAnswered++;
+    if (isCorrect) quizCorrect++;
+
+    // Check if all answered
+    if (quizAnswered === quizData.length) {
+        setTimeout(showScore, 600);
+    }
+}
+
+function showScore() {
+    const display = document.getElementById('scoreDisplay');
+    display.classList.add('show');
+
+    const pct = (quizCorrect / quizData.length) * 100;
+    document.getElementById('scoreNumber').textContent = `${quizCorrect}/${quizData.length}`;
+
+    let label, color;
+    if (pct >= 90) { label = '🏆 Превосходно!'; color = 'var(--neon-green)'; }
+    else if (pct >= 70) { label = '👍 Хороший результат!'; color = 'var(--neon-cyan)'; }
+    else if (pct >= 50) { label = '📚 Стоит повторить материал'; color = 'var(--neon-yellow)'; }
+    else { label = '📖 Рекомендуется перечитать теорию'; color = 'var(--neon-red)'; }
+
+    document.getElementById('scoreNumber').style.color = color;
+    document.getElementById('scoreNumber').style.textShadow = `0 0 20px ${color}`;
+    document.getElementById('scoreLabel').textContent = label;
+
+    const fill = document.getElementById('scoreBarFill');
+    fill.style.background = `linear-gradient(90deg, ${color}, ${color})`;
+    setTimeout(() => fill.style.width = pct + '%', 100);
+
+    display.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function resetQuiz() {
+    quizAnswered = 0;
+    quizCorrect = 0;
+    document.getElementById('scoreDisplay').classList.remove('show');
+    buildQuiz();
+}
+
+// ===========================
+// PARTICLE BACKGROUND
+// ===========================
+function initParticles() {
+    const canvas = document.getElementById('particleBg');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const particlesList = [];
+    const count = 60;
+
+    for (let i = 0; i < count; i++) {
+        particlesList.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: (Math.random() - 0.5) * 0.4,
+            vy: (Math.random() - 0.5) * 0.4,
+            r: Math.random() * 1.5 + 0.5,
+            color: ['rgba(0,240,255,', 'rgba(255,0,229,', 'rgba(57,255,20,'][Math.floor(Math.random() * 3)]
+        });
+    }
+
+    function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let p of particlesList) {
+            p.x += p.vx;
+            p.y += p.vy;
+
+            if (p.x < 0) p.x = canvas.width;
+            if (p.x > canvas.width) p.x = 0;
+            if (p.y < 0) p.y = canvas.height;
+            if (p.y > canvas.height) p.y = 0;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color + '0.5)';
+            ctx.fill();
+        }
+
+        // Draw connections
+        for (let i = 0; i < particlesList.length; i++) {
+            for (let j = i + 1; j < particlesList.length; j++) {
+                const dx = particlesList[i].x - particlesList[j].x;
+                const dy = particlesList[i].y - particlesList[j].y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 150) {
+                    ctx.beginPath();
+                    ctx.moveTo(particlesList[i].x, particlesList[i].y);
+                    ctx.lineTo(particlesList[j].x, particlesList[j].y);
+                    ctx.strokeStyle = `rgba(0,240,255,${0.06 * (1 - dist / 150)})`;
+                    ctx.lineWidth = 0.5;
+                    ctx.stroke();
+                }
+            }
+        }
+
+        requestAnimationFrame(animate);
+    }
+
+    animate();
+}
+
+// ===========================
+// WINDOW RESIZE for canvas
+// ===========================
+window.addEventListener('resize', () => {
+    if (document.getElementById('section-simulation').classList.contains('active')) {
+        initSimulation();
+    }
+});
+
+// ===========================
+// INIT
+// ===========================
+document.addEventListener('DOMContentLoaded', () => {
+    initParticles();
+    buildQuiz();
+});
+</script>
+</body>
+</html>
